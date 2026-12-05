@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <h2>Dataset & Cleaning Summary (Topic ID: AIM-03)</h2>
+  <p style="color:var(--text-muted);">Unique Subset Rule: <code>{{ summary.filtering.filter_rule }}</code></p>
+  <table>
+    <thead>
+      <tr><th>Processing Metric</th><th>Count / Value</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Initial Raw Dataset Rows</td><td>{{ summary.filtering.initial_rows }}</td></tr>
+      <tr><td>Rows After Profile 20 Filter</td><td>{{ summary.filtering.after_profile_filter }}</td></tr>
+      <tr><td>Rows After Warm-Up Exclusion (&ge; 300 s)</td><td>{{ summary.filtering.after_warmup_filter }}</td></tr>
+      <tr><td>Numeric Conversion Failures</td><td>{{ summary.standardization.conversion_failures }}</td></tr>
+      <tr><td>Duplicate Rows Removed</td><td>{{ summary.cleaning.duplicates_removed }}</td></tr>
+      <tr><td>Rows Dropped Due to Missing Values (NaN)</td><td>{{ summary.cleaning.rows_dropped_missing }}</td></tr>
+      <tr><td><strong>Final Cleaned Observations</strong></td><td><strong>{{ summary.cleaning.final_clean_rows }}</strong></td></tr>
+      <tr><td>IQR Outlier Bounds (Stator Winding)</td><td>[{{ summary.cleaning.iqr_lower_bound_c }} °C, {{ summary.cleaning.iqr_upper_bound_c }} °C] ({{ summary.cleaning.flagged_outliers_count }} flagged, retained)</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="card" style="overflow-x:auto;">
+  <h3>Cleaned Telemetry Preview (First 25 Rows)</h3>
+  <table>
+    <thead>
+      <tr>
+        {% for col in columns %}<th>{{ col }}</th>{% endfor %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in preview_rows %}
+      <tr>
+        {% for col in columns %}<td>{{ row[col] }}</td>{% endfor %}
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

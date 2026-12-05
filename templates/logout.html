@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="auth-wrapper">
+  <div class="thermal-ring r1"></div>
+  <div class="thermal-ring r2"></div>
+  <div class="auth-card" style="text-align:center;">
+    <h2><span class="status-beacon off"></span>Session Terminated</h2>
+    <p style="color: var(--text-muted); margin: 1rem 0 1.5rem;">
+      You have been securely signed out of the AIM-03 Research Dashboard. All protected telemetry views and visualization endpoints are now locked.
+    </p>
+    <a href="{{ url_for('login') }}" class="btn">Return to Sign In</a>
+  </div>
+</div>
+{% endblock %}

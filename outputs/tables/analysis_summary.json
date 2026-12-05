@@ -1,0 +1,117 @@
+{
+  "topic_id": "AIM-03",
+  "dataset_source": "C:\\Users\\James\\Lab10_Flask_Manio\\flask_app\\data\\measures_v2.csv",
+  "execution_time_ms": 1298.13,
+  "standardization": {
+    "conversion_failures": 0
+  },
+  "filtering": {
+    "initial_rows": 1330816,
+    "after_profile_filter": 43971,
+    "after_warmup_filter": 43371,
+    "filter_rule": "profile_id == 20 AND elapsed_seconds >= 300.0s"
+  },
+  "cleaning": {
+    "rows_before_cleaning": 43371,
+    "missing_values_detected": 0,
+    "duplicates_removed": 0,
+    "rows_dropped_missing": 0,
+    "final_clean_rows": 43371,
+    "iqr_lower_bound_c": -20.305,
+    "iqr_upper_bound_c": 157.209,
+    "flagged_outliers_count": 0
+  },
+  "analytics": {
+    "ddof_convention": "Sample variance and standard deviation (NumPy ddof=1)",
+    "variables": {
+      "stator_winding_c": {
+        "count": 43371,
+        "mean": 68.0201,
+        "median": 63.6696,
+        "std_sample": 29.8957,
+        "var_sample": 893.7532,
+        "min": 19.8506,
+        "max": 125.3787,
+        "iqr": 44.3785,
+        "skewness": 0.1902
+      },
+      "stator_current_a": {
+        "count": 43371,
+        "mean": 109.4029,
+        "median": 119.7996,
+        "std_sample": 79.4449,
+        "var_sample": 6311.4972,
+        "min": 2.2596,
+        "max": 307.3605,
+        "iqr": 157.4578,
+        "skewness": 0.0297
+      },
+      "motor_speed_rpm": {
+        "count": 43371,
+        "mean": 2786.6564,
+        "median": 2749.9709,
+        "std_sample": 1945.2647,
+        "var_sample": 3784054.5703,
+        "min": -0.0087,
+        "max": 5749.9731,
+        "iqr": 3249.9799,
+        "skewness": 0.0917
+      }
+    },
+    "correlation": {
+      "pair": "stator_current_mag (A) vs stator_winding (\u00b0C)",
+      "pearson_r": 0.7013,
+      "p_value": 0.0
+    },
+    "group_comparison": {
+      "High-Load Risk (> 150 A)": {
+        "stator_winding_c": {
+          "count": 18139,
+          "mean": 88.7714,
+          "median": 89.2164,
+          "std_sample": 25.0643,
+          "var_sample": 628.2183,
+          "min": 23.3708,
+          "max": 125.3787,
+          "iqr": 51.6074,
+          "skewness": -0.2504
+        },
+        "stator_current_a": {
+          "count": 18139,
+          "mean": 185.3725,
+          "median": 177.4977,
+          "std_sample": 36.8636,
+          "var_sample": 1358.9216,
+          "min": 150.1474,
+          "max": 307.3605,
+          "iqr": 50.0826,
+          "skewness": 1.946
+        }
+      },
+      "Nominal Load (<= 150 A)": {
+        "stator_winding_c": {
+          "count": 25232,
+          "mean": 53.1022,
+          "median": 50.9723,
+          "std_sample": 23.5062,
+          "var_sample": 552.5438,
+          "min": 19.8506,
+          "max": 125.1497,
+          "iqr": 39.625,
+          "skewness": 0.3909
+        },
+        "stator_current_a": {
+          "count": 25232,
+          "mean": 54.7891,
+          "median": 30.3834,
+          "std_sample": 52.3461,
+          "var_sample": 2740.1101,
+          "min": 2.2596,
+          "max": 149.6804,
+          "iqr": 117.4753,
+          "skewness": 0.2057
+        }
+      }
+    }
+  }
+}

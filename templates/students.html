@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block title %}Students{% endblock %}
+{% block content %}
+<h2>Student List</h2>
+<!-- Snippet 4: Total student count (fixed with | pipe) -->
+<p>Total Students: {{ students | length }}</p>
+
+<form method="POST" action="{{ url_for('add_student') }}">
+    <input type="text" name="name" placeholder="Full Name" required>
+    <input type="email" name="email" placeholder="Email" required>
+    <button type="submit">Add Student</button>
+</form>
+
+<ul>
+    {% for student in students %}
+        <!-- Snippet 5: Bold student names -->
+        <li><strong>{{ student.full_name }}</strong> ({{ student.email }})
+            <a href="{{ url_for('delete_student', id=student.id) }}">Delete</a>
+        </li>
+    {% endfor %}
+</ul>
+{% endblock %}

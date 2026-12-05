@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <h2>Methodology, Provenance & System Limitations</h2>
+  <ul style="margin-left:1.3rem; margin-top:0.8rem;">
+    <li><strong>Dataset Provenance:</strong> Paderborn University Electric Motor Temperature dataset (CC BY-SA 4.0), sampled at 2 Hz from a 52 kW permanent magnet synchronous motor test bench.</li>
+    <li><strong>Pipeline Architecture:</strong> Modular Python engine (<code>analysis/pipeline.py</code> and <code>analysis/visualizer.py</code>) separated from Flask route handling, utilizing NumPy (<code>ddof=1</code>) for statistical calculations and SciPy for skewness and Pearson correlation.</li>
+    <li><strong>Outlier Policy:</strong> Anomalies are flagged via the 1.5×IQR fence rather than deleted so genuine high-current thermal spikes remain visible for overload evaluation.</li>
+    <li><strong>Limitations:</strong> Observational correlation between stator current and winding temperature demonstrates physical coupling within Profile 20 but does not replace a full transient thermal finite-element model across unseen ambient cooling conditions.</li>
+    {% if summary %}
+    <li><strong>Measured Pipeline Execution Time:</strong> {{ summary.execution_time_ms }} ms for {{ summary.cleaning.final_clean_rows }} cleaned observations.</li>
+    {% endif %}
+  </ul>
+</div>
+{% endblock %}

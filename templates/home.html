@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <h1>Automated Thermal Overload Analytics & Statistical Variance Profiling in Permanent Magnet Synchronous Motors</h1>
+  <p style="margin-top: 0.5rem; color: var(--text-muted);">
+    <strong>Assigned Topic ID:</strong> AIM-03 (Pillar 6: AI and Predictive Maintenance — Thermal Overload Prediction) |
+    <strong>Author:</strong> James Bulilan Manio (TUPM-26-1136)
+  </p>
+  <hr style="margin: 1.2rem 0; border-color: var(--border-color);">
+  <h3>Engineering Problem & Application Purpose</h3>
+  <p style="margin-top: 0.5rem;">
+    Excessive stator current excitation in Permanent Magnet Synchronous Motors (PMSMs) generates resistive (I²R) copper losses that rapidly elevate stator winding temperatures, risking insulation degradation and thermal overload failure. This web application integrates a reproducible NumPy/Pandas telemetry pipeline with interactive visualizations to isolate operational test sessions, flag IQR thermal outliers, and compare nominal vs. high-load thermal behavior.
+  </p>
+  <div style="margin-top: 1.5rem;">
+    {% if current_user.is_authenticated %}
+      <a href="{{ url_for('dashboard') }}" class="btn">Open Protected Research Dashboard</a>
+    {% else %}
+      <a href="{{ url_for('login') }}" class="btn">Sign In to Access Research Dashboard</a>
+      <a href="{{ url_for('register') }}" class="btn" style="background:#334155; margin-left:0.5rem;">Create Account</a>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

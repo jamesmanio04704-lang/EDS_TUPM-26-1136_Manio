@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
+  <div>
+    <h2>AIM-03 Research Dashboard: PMSM Thermal Overload Analytics</h2>
+    <p style="color: var(--text-muted); font-size:0.92rem;">
+      <strong>Source:</strong> {{ summary.dataset_source }} |
+      <strong>Filter:</strong> {{ summary.filtering.filter_rule }} |
+      <strong>Cleaned Observations:</strong> {{ summary.cleaning.final_clean_rows }}
+    </p>
+  </div>
+  <form action="{{ url_for('run_analysis') }}" method="POST">
+    {{ refresh_form.hidden_tag() }}
+    <button type="submit" class="btn">Refresh Analysis Pipeline</button>
+  </form>
+</div>
+
+{% if summary %}
+{% set w = summary.analytics.variables.stator_winding_c %}
+{% set c = summary.analytics.variables.stator_current_a %}
+<div class="grid-3" style="margin-bottom:1.5rem;">
+  <div class="stat-box">
+    <div>Mean Stator Winding Temp</div>
+    <div class="stat-value">{{ w.mean }} °C</div>
+    <small>Median: {{ w.median }} °C | SD: {{ w.std_sample }} °C</small>
+  </div>
+  <div class="stat-box">
+    <div>Pearson Correlation (Is vs Temp)</div>
+    <div class="stat-value">r = {{ summary.analytics.correlation.pearson_r }}</div>
+    <small>p-value: {{ summary.analytics.correlation.p_value }}</small>
+  </div>
+  <div class="stat-box danger">
+    <div>IQR Thermal Outliers Flagged</div>
+    <div class="stat-value">{{ summary.cleaning.flagged_outliers_count }}</div>
+    <small>Upper IQR Fence: {{ summary.cleaning.iqr_upper_bound_c }} °C</small>
+  </div>
+</div>
+
+<div class="card">
+  <h3>1. Descriptive & Distribution Statistics ({{ summary.analytics.ddof_convention }})</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>Variable (Units)</th>
+        <th>Count (n)</th>
+        <th>Mean</th>
+        <th>Median</th>
+        <th>Sample SD (s)</th>
+        <th>Sample Variance (s²)</th>
+        <th>IQR</th>
+        <th>Skewness</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Stator Winding Temp (°C)</td>
+        <td>{{ w.count }}</td><td>{{ w.mean }}</td><td>{{ w.median }}</td>
+        <td>{{ w.std_sample }}</td><td>{{ w.var_sample }}</td><td>{{ w.iqr }}</td><td>{{ w.skewness }}</td>
+      </tr>
+      <tr>
+        <td>Stator Current Magnitude Is (A)</td>
+        <td>{{ c.count }}</td><td>{{ c.mean }}</td><td>{{ c.median }}</td>
+        <td>{{ c.std_sample }}</td><td>{{ c.var_sample }}</td><td>{{ c.iqr }}</td><td>{{ c.skewness }}</td>
+      </tr>
+    </tbody>
+  </table>
+  <p style="margin-top:0.8rem; font-size:0.92rem; color:var(--text-muted);">
+    <strong>Engineering Interpretation:</strong> Stator winding temperature exhibits a mean of {{ w.mean }} °C and sample variance of {{ w.var_sample }} °C², strongly tracking stator current excitation (r = {{ summary.analytics.correlation.pearson_r }}).
+  </p>
+</div>
+
+<div class="card">
+  <h3>2. Operating Group Comparison (Nominal Load vs. High-Load Risk)</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>Operating Group</th>
+        <th>Sample Size (n)</th>
+        <th>Mean Winding Temp (°C)</th>
+        <th>Median Winding Temp (°C)</th>
+        <th>Temp SD (°C)</th>
+        <th>Mean Current Is (A)</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for gname, gdata in summary.analytics.group_comparison.items() %}
+      <tr>
+        <td><strong>{{ gname }}</strong></td>
+        <td>{{ gdata.stator_winding_c.count }}</td>
+        <td>{{ gdata.stator_winding_c.mean }}</td>
+        <td>{{ gdata.stator_winding_c.median }}</td>
+        <td>{{ gdata.stator_winding_c.std_sample }}</td>
+        <td>{{ gdata.stator_current_a.mean }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="card">
+  <h3>3. Static Engineering Visualizations</h3>
+  <div class="grid-2">
+    <div>
+      <h4>Graph 1: Current Excitation vs. Winding Temperature</h4>
+      <p style="font-size:0.88rem; color:var(--text-muted);">Illustrates thermal escalation past the 150 A high-load threshold.</p>
+      <img class="viz-img" src="{{ url_for('serve_protected_static', filename='static_1_scatter_current_temp.png') }}" alt="Scatter Plot">
+    </div>
+    <div>
+      <h4>Graph 2: Temperature Distribution & IQR Outliers</h4>
+      <p style="font-size:0.88rem; color:var(--text-muted);">Compares median spread and flagged thermal spikes across load groups.</p>
+      <img class="viz-img" src="{{ url_for('serve_protected_static', filename='static_2_boxplot_load_groups.png') }}" alt="Boxplot">
+    </div>
+  </div>
+  <div style="margin-top:1.5rem; max-width:700px;">
+    <h4>Graph 3: Multi-Sensor Pearson Correlation Matrix</h4>
+    <p style="font-size:0.88rem; color:var(--text-muted);">Quantifies linear coupling across stator winding, tooth, coolant, speed, and torque.</p>
+    <img class="viz-img" src="{{ url_for('serve_protected_static', filename='static_3_correlation_heatmap.png') }}" alt="Correlation Heatmap">
+  </div>
+</div>
+
+<div class="card">
+  <h3>4. Playable Data Animations (Interactive Controls)</h3>
+  <div style="margin-bottom:2rem;">
+    <h4>Animation 1 (Plotly): Chronological Thermal Trajectory Across 2-Minute Operating Windows</h4>
+    <p style="font-size:0.88rem; color:var(--text-muted);">Frame variable: Elapsed time window (minutes) in Profile 20. Use Play/Pause below to inspect regime shifts.</p>
+    <iframe class="anim-frame" src="{{ url_for('serve_protected_animation', filename='anim_1_plotly_thermal_progression.html') }}"></iframe>
+  </div>
+  <div>
+    <h4>Animation 2 (Matplotlib): Cumulative Multi-Sensor Thermal Accumulation Over Time</h4>
+    <p style="font-size:0.88rem; color:var(--text-muted);">Frame variable: Cumulative elapsed session time (minutes), comparing winding, tooth, and coolant heating.</p>
+    <iframe class="anim-frame" src="{{ url_for('serve_protected_animation', filename='anim_2_matplotlib_thermal_curve.html') }}"></iframe>
+  </div>
+</div>
+{% endif %}
+{% endblock %}
